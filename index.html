@@ -1,520 +1,392 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>品牌运营 BI 看板 v7</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --bg:#080b12;--s1:#0e1220;--s2:#131929;
-  --b1:#1e2840;--b2:#263250;
-  --t1:#eef0f8;--t2:#8892b0;--t3:#4a5470;
-  --cyan:#00e5ff;--cyan-d:#003d45;
-  --violet:#a855f7;--violet-d:#2d1050;
-  --emerald:#00e676;--emerald-d:#003d1a;
-  --amber:#ffab00;--amber-d:#3d2800;
-  --rose:#ff4d6d;--rose-d:#3d0014;
-  --blue:#4488ff;--blue-d:#0d1e40;
-  --mono:'JetBrains Mono',monospace;
-  --sans:'Space Grotesk',sans-serif;
-}
-html,body{min-height:100%}
-body{background:var(--bg);color:var(--t1);font-family:var(--sans);font-size:13px}
-
-.topbar{background:var(--s1);border-bottom:1px solid var(--b1);padding:0 24px;display:flex;align-items:stretch;justify-content:space-between;height:50px;position:sticky;top:0;z-index:10}
-.brand{display:flex;align-items:center;gap:10px}
-.brand-line{width:3px;height:22px;background:var(--cyan);border-radius:2px}
-.brand-name{font-size:13px;font-weight:700;letter-spacing:.5px}
-.brand-ver{font-size:10px;color:var(--t3);font-family:var(--mono);border:1px solid var(--b2);padding:2px 6px;border-radius:3px;margin-left:4px}
-.nav-tabs{display:flex;align-items:stretch}
-.nav-tab{display:flex;align-items:center;padding:0 13px;font-size:11px;font-weight:500;color:var(--t3);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;user-select:none}
-.nav-tab:hover{color:var(--t1);background:var(--s2)}
-.nav-tab.active{color:var(--cyan);border-bottom:2px solid var(--cyan)}
-.topbar-right{display:flex;align-items:center;gap:12px}
-.data-badge{display:flex;align-items:center;gap:5px;font-size:10px;font-family:var(--mono);padding:3px 8px;border-radius:3px;border:1px solid;color:var(--emerald);background:var(--emerald-d);border-color:#003d1a}
-.data-dot{width:5px;height:5px;border-radius:50%;background:var(--emerald)}
-.clk{font-size:11px;color:var(--t2);font-family:var(--mono);letter-spacing:1px}
-.updated-tag{font-size:10px;color:var(--t3);font-family:var(--mono)}
-
-.body{padding:20px 24px}
-.pane{display:none}.pane.active{display:block}
-
-.hero{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:1px;background:var(--b1);border:1px solid var(--b1);border-radius:10px;overflow:hidden;margin-bottom:16px}
-.hero-cell{background:var(--s1);padding:20px 22px}
-.hero-cell.span2{grid-column:span 2}
-.hc-tag{font-size:9px;font-family:var(--mono);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px}
-.hc-dot{width:4px;height:4px;border-radius:50%}
-.hc-num{font-size:42px;font-weight:700;line-height:1;letter-spacing:-2px;font-family:var(--mono)}
-.hc-sub{font-size:11px;color:var(--t3);margin-top:6px;font-family:var(--mono)}
-.hc-bar{height:2px;background:var(--b2);border-radius:1px;margin-top:12px;overflow:hidden}
-.hc-fill{height:100%;border-radius:1px;transition:width 1s ease}
-.hc-delta{display:inline-flex;align-items:center;font-size:10px;font-family:var(--mono);padding:2px 6px;border-radius:3px;margin-top:8px}
-
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
-.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px}
-.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
-.card{background:var(--s1);border:1px solid var(--b1);border-radius:8px;padding:16px 18px}
-.ac{border-top:2px solid var(--cyan)}.av{border-top:2px solid var(--violet)}
-.ae{border-top:2px solid var(--emerald)}.aa{border-top:2px solid var(--amber)}
-.ar{border-top:2px solid var(--rose)}.ab{border-top:2px solid var(--blue)}
-.card-hd{font-size:10px;font-family:var(--mono);color:var(--t3);letter-spacing:1px;text-transform:uppercase;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
-.ctag{font-size:9px;padding:2px 6px;border-radius:3px;font-family:var(--mono)}
-.ctag-c{background:var(--cyan-d);color:var(--cyan)}.ctag-e{background:var(--emerald-d);color:var(--emerald)}
-.ctag-a{background:var(--amber-d);color:var(--amber)}.ctag-v{background:var(--violet-d);color:var(--violet)}
-.ctag-r{background:var(--rose-d);color:var(--rose)}
-
-.data-table{width:100%;border-collapse:collapse;font-size:12px}
-.data-table th{font-size:9px;font-family:var(--mono);color:var(--t3);letter-spacing:1px;text-transform:uppercase;padding:8px 10px;border-bottom:1px solid var(--b1);text-align:left;font-weight:400;white-space:nowrap}
-.data-table td{padding:8px 10px;border-bottom:1px solid var(--b1);color:var(--t2);vertical-align:middle;white-space:nowrap}
-.data-table tr:last-child td{border-bottom:none}
-.data-table tr:hover td{background:var(--s2);color:var(--t1)}
-.data-table td:first-child{color:var(--t1);font-weight:500}
-.pill{display:inline-block;font-size:9px;padding:2px 8px;border-radius:20px;font-family:var(--mono);white-space:nowrap}
-.p-ok{background:var(--emerald-d);color:var(--emerald)}
-.p-warn{background:var(--amber-d);color:var(--amber)}
-.p-blue{background:var(--blue-d);color:var(--blue)}
-.p-violet{background:var(--violet-d);color:var(--violet)}
-.p-rose{background:var(--rose-d);color:var(--rose)}
-.p-gray{background:var(--b1);color:var(--t3)}
-.pri-high{color:var(--rose);font-family:var(--mono);font-size:10px}
-.pri-mid{color:var(--amber);font-family:var(--mono);font-size:10px}
-.pri-low{color:var(--t3);font-family:var(--mono);font-size:10px}
-
-.mline{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--b1)}
-.mline:last-child{border-bottom:none}
-.ml-lbl{font-size:12px;color:var(--t2)}
-.ml-val{font-size:12px;font-family:var(--mono);font-weight:500}
-.ml-bar-bg{flex:1;height:3px;background:var(--b2);border-radius:2px;overflow:hidden;margin:0 10px}
-.ml-bar-fill{height:100%;border-radius:2px;transition:width 1s ease}
-.brand-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--b1)}
-.brand-row:last-child{border-bottom:none}
-.br-bar{height:3px;background:var(--b2);border-radius:2px;margin-top:3px;overflow:hidden;width:80px}
-.br-fill{height:100%;border-radius:2px;transition:width 1s ease}
-.ai{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--b1)}
-.ai:last-child{border-bottom:none}
-.ai-t{font-size:12px;color:var(--t2);flex:1}
-.ai-m{font-size:10px;font-family:var(--mono);color:var(--t3);white-space:nowrap}
-.doc-card{padding:12px 0}
-.doc-card+.doc-card{border-top:1px solid var(--b1)}
-.doc-title{font-size:13px;font-weight:500;color:var(--t1);margin-bottom:4px;display:flex;align-items:center;gap:8px}
-.doc-summary{font-size:11px;color:var(--t2);line-height:1.7}
-.doc-meta{display:flex;align-items:center;gap:10px;margin-top:6px}
-.doc-meta span{font-size:10px;color:var(--t3);font-family:var(--mono)}
-.doc-meta a{font-size:10px;color:var(--cyan);font-family:var(--mono);text-decoration:none}
-.doc-meta a:hover{text-decoration:underline}
-.nm-portal{background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:24px 28px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
-.nm-btn{display:inline-flex;align-items:center;gap:8px;background:var(--cyan);color:var(--bg);border:none;padding:10px 20px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--sans);text-decoration:none;transition:background .15s}
-.nm-btn:hover{background:#00ccdd}
-.empty{text-align:center;padding:24px;color:var(--t3);font-size:11px;font-family:var(--mono)}
-.footer{font-size:10px;color:var(--t3);text-align:center;padding:20px 0 6px;font-family:var(--mono);letter-spacing:.5px}
-.brand-tag{display:inline-block;font-size:9px;padding:1px 6px;border-radius:3px;font-family:var(--mono)}
-.bt-51{background:#003d45;color:var(--cyan)}
-.bt-meiri{background:#003d1a;color:var(--emerald)}
-.bt-heiliao{background:#2d1050;color:var(--violet)}
-.bt-bdy{background:#3d2800;color:var(--amber)}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>品牌运营数据看板</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg-dark: #0a0c14;
+      --bg-card: #12141d;
+      --bg-card-light: #1a1d2a;
+      --primary: #00d4ff;
+      --secondary: #a855f7;
+      --accent: #fbbf24;
+      --danger: #ef4444;
+      --warning: #f97316;
+      --text-main: #ffffff;
+      --text-muted: #94a3b8;
+      --border: rgba(255,255,255,0.08);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+      background: var(--bg-card);
+      border-radius: 12px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+    .header-left h1 { font-size: 18px; font-weight: 600; }
+    .header-meta {
+      display: flex;
+      gap: 20px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .header-meta span { display: flex; align-items: center; gap: 6px; }
+    .alerts {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .alert {
+      flex: 1;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .alert.warning { background: rgba(249,115,22,0.15); border: 1px solid rgba(249,115,22,0.3); color: var(--warning); }
+    .alert.danger { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3); color: var(--danger); }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .radar-wrap { height: 200px; }
+    .kanban-list { display: flex; flex-direction: column; gap: 10px; }
+    .kanban-item {
+      background: var(--bg-card-light);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .kanban-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .kanban-name { font-weight: 600; font-size: 14px; }
+    .kanban-status {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(0,212,255,0.15);
+      color: var(--primary);
+    }
+    .kanban-status.done { background: rgba(34,197,94,0.15); color: #22c55e; }
+    .kanban-status.optimizing { background: rgba(251,191,36,0.15); color: var(--accent); }
+    .kanban-bars { display: flex; gap: 16px; }
+    .kanban-bar { flex: 1; }
+    .kanban-bar label { font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px; }
+    .bar-track {
+      height: 6px;
+      background: var(--bg-dark);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: 3px; }
+    .bar-fill.vi { background: var(--primary); }
+    .bar-fill.consistency { background: var(--secondary); }
+    .kpi-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .kpi-card {
+      background: var(--bg-card-light);
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .kpi-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+    .kpi-value { font-size: 24px; font-weight: 700; }
+    .kpi-change { font-size: 12px; margin-top: 2px; }
+    .kpi-change.up { color: #22c55e; }
+    .kpi-change.down { color: var(--danger); }
+    .kpi-status { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr 1fr;
+      gap: 16px;
+    }
+    .donut-wrap, .line-wrap { height: 180px; }
+    @media (max-width: 900px) {
+      .grid, .row2 { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
+  <div class="header">
+    <div class="header-left">
+      <h1>📊 品牌运营数据看板</h1>
+    </div>
+    <div class="header-meta">
+      <span>📅 最后更新：2026-03-30</span>
+      <span>🔄 刷新频率：每4小时</span>
+      <span>🎯 当前视图：战略视图</span>
+    </div>
+  </div>
 
-<div class="topbar">
-  <div class="brand">
-    <div class="brand-line"></div>
-    <span class="brand-name">品牌运营 BI</span>
-    <span class="brand-ver">v7.0</span>
+  <div class="alerts">
+    <div class="alert warning">🔶 API配额剩余 23%</div>
+    <div class="alert danger">🔴 Tunnel心跳异常</div>
   </div>
-  <div class="nav-tabs">
-    <div class="nav-tab active" onclick="go('overview',this)">首页总览</div>
-    <div class="nav-tab" onclick="go('design',this)">品牌设计</div>
-    <div class="nav-tab" onclick="go('video',this)">视频剪辑</div>
-    <div class="nav-tab" onclick="go('trademark',this)">商标注册</div>
-    <div class="nav-tab" onclick="go('brandlib',this)">品牌资料库</div>
-    <div class="nav-tab" onclick="go('docs',this)">📄 设计文档</div>
-    <div class="nav-tab" onclick="go('media',this)">📡 新媒体</div>
-  </div>
-  <div class="topbar-right">
-    <div class="data-badge"><div class="data-dot"></div>本地数据</div>
-    <span class="updated-tag" id="updatedTag">--</span>
-    <div class="clk" id="clk">--:--:--</div>
-  </div>
-</div>
 
-<div class="body">
-
-<!-- 01 首页总览 -->
-<div id="pane-overview" class="pane active">
-  <div class="hero">
-    <div class="hero-cell span2">
-      <div class="hc-tag" style="color:var(--cyan)"><div class="hc-dot" style="background:var(--cyan)"></div>品牌设计需求 · 总览</div>
-      <div class="hc-num" style="color:var(--cyan)" id="ov-d-num">--</div>
-      <div class="hc-sub" id="ov-d-sub"> </div>
-      <div class="hc-bar"><div class="hc-fill" id="ov-d-bar" style="width:0%;background:var(--cyan)"></div></div>
-      <div class="hc-delta" style="background:var(--cyan-d);color:var(--cyan)" id="ov-d-pct"> </div>
-    </div>
-    <div class="hero-cell">
-      <div class="hc-tag" style="color:var(--emerald)"><div class="hc-dot" style="background:var(--emerald)"></div>视频剪辑需求</div>
-      <div class="hc-num" style="color:var(--emerald);font-size:36px" id="ov-v-num">--</div>
-      <div class="hc-sub" id="ov-v-sub"> </div>
-      <div class="hc-bar"><div class="hc-fill" id="ov-v-bar" style="width:0%;background:var(--emerald)"></div></div>
-    </div>
-    <div class="hero-cell">
-      <div class="hc-tag" style="color:var(--amber)"><div class="hc-dot" style="background:var(--amber)"></div>商标注册</div>
-      <div class="hc-num" style="color:var(--amber);font-size:36px" id="ov-tm-num">--</div>
-      <div class="hc-sub" id="ov-tm-sub"> </div>
-      <div class="hc-bar"><div class="hc-fill" id="ov-tm-bar" style="width:0%;background:var(--amber)"></div></div>
-    </div>
-  </div>
-  <div class="grid2">
-    <div class="card ac">
-      <div class="card-hd">四大品牌资料完整度 <span class="ctag ctag-e">资料库</span></div>
-      <div id="ov-brands"></div>
-    </div>
-    <div class="card av">
-      <div class="card-hd">需求完成率汇总</div>
-      <div id="ov-summary"></div>
-    </div>
-  </div>
-  <div class="grid2">
+  <div class="grid">
     <div class="card">
-      <div class="card-hd">品牌设计 · 进行中 <span class="ctag ctag-c">实时</span></div>
-      <div id="ov-design-ip"></div>
+      <div class="card-title">🕸️ 品牌战略雷达</div>
+      <div class="radar-wrap">
+        <canvas id="radarChart"></canvas>
+      </div>
     </div>
     <div class="card">
-      <div class="card-hd">视频剪辑 · 进行中 <span class="ctag ctag-e">实时</span></div>
-      <div id="ov-video-ip"></div>
-    </div>
-  </div>
-</div>
-
-<!-- 02 品牌设计 -->
-<div id="pane-design" class="pane">
-  <div class="grid4">
-    <div class="card ac"><div class="card-hd">总需求</div><div class="hc-num" style="color:var(--cyan);font-size:32px" id="d-total">--</div></div>
-    <div class="card ae"><div class="card-hd">已完成</div><div class="hc-num" style="color:var(--emerald);font-size:32px" id="d-done">--</div></div>
-    <div class="card aa"><div class="card-hd">进行中</div><div class="hc-num" style="color:var(--amber);font-size:32px" id="d-ing">--</div></div>
-    <div class="card ar"><div class="card-hd">待处理</div><div class="hc-num" style="color:var(--rose);font-size:32px" id="d-pend">--</div></div>
-  </div>
-  <div class="card">
-    <div class="card-hd">品牌设计需求明细 <span class="ctag ctag-c">data.json</span></div>
-    <div style="overflow-x:auto"><table class="data-table">
-      <thead><tr>
-        <th>需求名称</th><th>品牌</th><th>类型</th><th>负责人</th>
-        <th>状态</th><th>优先级</th><th>截止日期</th><th>备注</th>
-      </tr></thead>
-      <tbody id="dBody"></tbody>
-    </table></div>
-  </div>
-</div>
-
-<!-- 03 视频剪辑 -->
-<div id="pane-video" class="pane">
-  <div class="grid4">
-    <div class="card ae"><div class="card-hd">总需求</div><div class="hc-num" style="color:var(--emerald);font-size:32px" id="v-total">--</div></div>
-    <div class="card ac"><div class="card-hd">已完成</div><div class="hc-num" style="color:var(--cyan);font-size:32px" id="v-done">--</div></div>
-    <div class="card aa"><div class="card-hd">进行中</div><div class="hc-num" style="color:var(--amber);font-size:32px" id="v-ing">--</div></div>
-    <div class="card ar"><div class="card-hd">待处理</div><div class="hc-num" style="color:var(--rose);font-size:32px" id="v-pend">--</div></div>
-  </div>
-  <div class="card">
-    <div class="card-hd">视频剪辑需求明细 <span class="ctag ctag-e">data.json</span></div>
-    <div style="overflow-x:auto"><table class="data-table">
-      <thead><tr>
-        <th>视频名称</th><th>品牌</th><th>类型</th><th>负责人</th>
-        <th>状态</th><th>时长(秒)</th><th>截止日期</th><th>备注</th>
-      </tr></thead>
-      <tbody id="vBody"></tbody>
-    </table></div>
-  </div>
-</div>
-
-<!-- 04 商标注册 -->
-<div id="pane-trademark" class="pane">
-  <div class="grid4">
-    <div class="card aa"><div class="card-hd">总计</div><div class="hc-num" style="color:var(--amber);font-size:32px" id="tm-total">--</div></div>
-    <div class="card ae"><div class="card-hd">已注册</div><div class="hc-num" style="color:var(--emerald);font-size:32px" id="tm-done">--</div></div>
-    <div class="card ab"><div class="card-hd">审核中</div><div class="hc-num" style="color:var(--blue);font-size:32px" id="tm-ing">--</div></div>
-    <div class="card ar"><div class="card-hd">待提交</div><div class="hc-num" style="color:var(--rose);font-size:32px" id="tm-pend">--</div></div>
-  </div>
-  <div class="card">
-    <div class="card-hd">商标注册明细 <span class="ctag ctag-a">data.json</span></div>
-    <div style="overflow-x:auto"><table class="data-table">
-      <thead><tr>
-        <th>商标名称</th><th>品牌</th><th>类别</th><th>类型</th>
-        <th>代理机构</th><th>状态</th><th>申请日期</th><th>预计完成</th><th>申请号</th><th>备注</th>
-      </tr></thead>
-      <tbody id="tmBody"></tbody>
-    </table></div>
-  </div>
-</div>
-
-<!-- 05 品牌资料库 -->
-<div id="pane-brandlib" class="pane">
-  <div class="grid4">
-    <div class="card ac"><div class="card-hd">51吃瓜</div><div class="hc-num" style="color:var(--cyan);font-size:32px" id="bl-51">--</div><div class="hc-sub">资料条目</div></div>
-    <div class="card ae"><div class="card-hd">每日大赛</div><div class="hc-num" style="color:var(--emerald);font-size:32px" id="bl-md">--</div><div class="hc-sub">资料条目</div></div>
-    <div class="card av"><div class="card-hd">黑料网</div><div class="hc-num" style="color:var(--violet);font-size:32px" id="bl-hl">--</div><div class="hc-sub">资料条目</div></div>
-    <div class="card aa"><div class="card-hd">黑料不打烊</div><div class="hc-num" style="color:var(--amber);font-size:32px" id="bl-bdy">--</div><div class="hc-sub">资料条目</div></div>
-  </div>
-  <div class="card">
-    <div class="card-hd">品牌资料库明细 <span class="ctag ctag-v">data.json</span></div>
-    <div style="overflow-x:auto"><table class="data-table">
-      <thead><tr>
-        <th>资料名称</th><th>品牌</th><th>类型</th><th>格式</th>
-        <th>版本</th><th>负责人</th><th>状态</th><th>更新日期</th><th>存储位置</th><th>备注</th>
-      </tr></thead>
-      <tbody id="blBody"></tbody>
-    </table></div>
-  </div>
-</div>
-
-<!-- 06 设计文档 -->
-<div id="pane-docs" class="pane">
-  <div class="grid2" id="docsGrid"></div>
-</div>
-
-<!-- 07 新媒体 -->
-<div id="pane-media" class="pane">
-  <div class="nm-portal">
-    <div>
-      <div style="font-size:16px;font-weight:700;margin-bottom:4px">新媒体实时数据平台</div>
-      <div style="font-size:11px;color:var(--t3);font-family:var(--mono)">品宣部数据统筹平台 · 内网实时</div>
-      <div style="font-size:10px;color:var(--t3);font-family:var(--mono);margin-top:4px;opacity:.5">http://76.13.214.108:8501/</div>
-    </div>
-    <a class="nm-btn" href="http://76.13.214.108:8501/" target="_blank">
-      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M7 2l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      打开实时看板
-    </a>
-  </div>
-  <div style="background:var(--amber-d);border:1px solid var(--amber);border-radius:6px;padding:9px 14px;font-size:11px;color:var(--amber);font-family:var(--mono);display:flex;align-items:center;gap:8px">
-    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style="flex-shrink:0"><circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.2"/><path d="M7 4v3.5M7 10h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-    需在团队内部网络环境下访问 · 外网无法连接
-  </div>
-</div>
-
-<div class="footer" id="footerText">品牌运营 BI 看板 v7 · 品宣部</div>
-</div>
-
-<script>
-// 品牌标签颜色
-const brandClass = {
-  '51吃瓜':'bt-51','每日大赛':'bt-meiri',
-  '黑料网':'bt-heiliao','黑料不打烊':'bt-bdy'
-};
-
-function brandTag(b) {
-  const cls = brandClass[b] || 'p-gray';
-  return `<span class="brand-tag ${cls}">${b}</span>`;
-}
-
-function pill(s) {
-  if (!s) return '<span class="pill p-gray">—</span>';
-  const v = s.trim();
-  if (/已完成|完成|done|完稿/i.test(v))         return `<span class="pill p-ok">${v}</span>`;
-  if (/进行中|制作中|设计中|剪辑中|处理中/i.test(v)) return `<span class="pill p-blue">${v}</span>`;
-  if (/待处理|待提交|未开始|pending/i.test(v))    return `<span class="pill p-warn">${v}</span>`;
-  if (/延期|逾期|overdue/i.test(v))              return `<span class="pill p-rose">${v}</span>`;
-  if (/审核中|注册中|review/i.test(v))           return `<span class="pill p-violet">${v}</span>`;
-  return `<span class="pill p-gray">${v}</span>`;
-}
-
-function priTag(p) {
-  if (!p) return '—';
-  if (/高/i.test(p)) return `<span class="pri-high">● ${p}</span>`;
-  if (/中/i.test(p)) return `<span class="pri-mid">● ${p}</span>`;
-  return `<span class="pri-low">● ${p}</span>`;
-}
-
-function set(id, v) { const el=document.getElementById(id); if(el) el.textContent=v; }
-
-function countStatus(rows) {
-  const c = {total:0,done:0,ing:0,pend:0};
-  if(!rows) return c;
-  for(const r of rows){
-    c.total++;
-    const s=(r.status||'').trim();
-    if(/已完成|完成|done|完稿/i.test(s))          c.done++;
-    else if(/进行中|制作中|设计中|剪辑中/i.test(s)) c.ing++;
-    else                                           c.pend++;
-  }
-  return c;
-}
-
-function renderIP(elId, rows, nameKey) {
-  const el=document.getElementById(elId);
-  if(!el) return;
-  const ip=(rows||[]).filter(r=>/进行中|制作中|设计中|剪辑中/i.test(r.status||''));
-  if(!ip.length){el.innerHTML='<div class="empty">暂无进行中需求</div>';return;}
-  el.innerHTML=ip.slice(0,8).map(r=>
-    `<div class="ai">${pill(r.status)}<span class="ai-t">${r[nameKey]||'—'}</span><span class="ai-m">${r.owner||'—'} · ${r.deadline||'—'}</span></div>`
-  ).join('');
-}
-
-function renderSummary(d) {
-  const defs=[
-    {label:'品牌设计',rows:d.brandDesign?.rows,color:'var(--cyan)'},
-    {label:'视频剪辑',rows:d.videoEdit?.rows,color:'var(--emerald)'},
-    {label:'商标注册',rows:d.trademark?.rows,color:'var(--amber)'},
-  ];
-  document.getElementById('ov-summary').innerHTML=defs.map(s=>{
-    const c=countStatus(s.rows);
-    const pct=c.total?Math.round(c.done/c.total*100):0;
-    return `<div class="mline"><span class="ml-lbl">${s.label}</span><div class="ml-bar-bg"><div class="ml-bar-fill" style="width:${pct}%;background:${s.color}"></div></div><span class="ml-val" style="color:${s.color}">${pct}%</span></div>`;
-  }).join('');
-}
-
-function renderBrandLib(rows) {
-  const counts={};
-  for(const r of (rows||[])){ const b=r.brand||'未分类'; counts[b]=(counts[b]||0)+1; }
-  const colors=['var(--cyan)','var(--emerald)','var(--violet)','var(--amber)'];
-  const idMap={'51吃瓜':'bl-51','每日大赛':'bl-md','黑料网':'bl-hl','黑料不打烊':'bl-bdy'};
-  let i=0,html='';
-  for(const [b,n] of Object.entries(counts)){
-    const col=colors[i%colors.length];
-    if(idMap[b]) set(idMap[b],n);
-    html+=`<div class="brand-row"><div><div style="font-size:13px;font-weight:500">${b}</div><div class="br-bar"><div class="br-fill" style="width:${Math.min(100,n*15)}%;background:${col}"></div></div></div><div style="text-align:right"><span style="font-family:var(--mono);font-size:13px;color:${col}">${n}条</span></div></div>`;
-    i++;
-  }
-  document.getElementById('ov-brands').innerHTML=html||'<div class="empty">暂无数据</div>';
-}
-
-function renderDesignTable(rows) {
-  const c=countStatus(rows);
-  set('d-total',c.total); set('d-done',c.done); set('d-ing',c.ing); set('d-pend',c.pend);
-  const pct=c.total?Math.round(c.done/c.total*100):0;
-  set('ov-d-num',c.total);
-  document.getElementById('ov-d-sub').textContent=`已完成 ${c.done} · 进行中 ${c.ing} · 待处理 ${c.pend}`;
-  document.getElementById('ov-d-bar').style.width=pct+'%';
-  document.getElementById('ov-d-pct').textContent=`完成率 ${pct}%`;
-  document.getElementById('dBody').innerHTML=(rows||[]).map(r=>`<tr>
-    <td>${r.name||'—'}</td>
-    <td>${brandTag(r.brand)}</td>
-    <td>${r.type||'—'}</td>
-    <td>${r.owner||'—'}</td>
-    <td>${pill(r.status)}</td>
-    <td>${priTag(r.priority)}</td>
-    <td>${r.deadline||'—'}</td>
-    <td style="color:var(--t3);max-width:160px;white-space:normal">${r.note||'—'}</td>
-  </tr>`).join('');
-}
-
-function renderVideoTable(rows) {
-  const c=countStatus(rows);
-  set('v-total',c.total); set('v-done',c.done); set('v-ing',c.ing); set('v-pend',c.pend);
-  const pct=c.total?Math.round(c.done/c.total*100):0;
-  set('ov-v-num',c.total);
-  document.getElementById('ov-v-sub').textContent=`已完成 ${c.done} · 进行中 ${c.ing} · 待处理 ${c.pend}`;
-  document.getElementById('ov-v-bar').style.width=pct+'%';
-  document.getElementById('vBody').innerHTML=(rows||[]).map(r=>`<tr>
-    <td>${r.name||'—'}</td>
-    <td>${brandTag(r.brand)}</td>
-    <td>${r.type||'—'}</td>
-    <td>${r.owner||'—'}</td>
-    <td>${pill(r.status)}</td>
-    <td style="font-family:var(--mono)">${r.duration||'—'}</td>
-    <td>${r.deadline||'—'}</td>
-    <td style="color:var(--t3);max-width:140px;white-space:normal">${r.note||'—'}</td>
-  </tr>`).join('');
-}
-
-function renderTrademarkTable(rows) {
-  const c=countStatus(rows);
-  set('tm-total',c.total); set('tm-done',c.done); set('tm-ing',c.ing); set('tm-pend',c.pend);
-  const pct=c.total?Math.round(c.done/c.total*100):0;
-  set('ov-tm-num',c.total);
-  document.getElementById('ov-tm-sub').textContent=`已注册 ${c.done} · 审核中 ${c.ing} · 待提交 ${c.pend}`;
-  document.getElementById('ov-tm-bar').style.width=pct+'%';
-  document.getElementById('tmBody').innerHTML=(rows||[]).map(r=>`<tr>
-    <td>${r.name||'—'}</td>
-    <td>${brandTag(r.brand)}</td>
-    <td>${r.category||'—'}</td>
-    <td>${r.type||'—'}</td>
-    <td>${r.agency||'—'}</td>
-    <td>${pill(r.status)}</td>
-    <td>${r.applied||'—'}</td>
-    <td>${r.estimated||'—'}</td>
-    <td style="font-family:var(--mono);font-size:10px;color:var(--t3)">${r.appNumber||'—'}</td>
-    <td style="color:var(--t3);max-width:120px;white-space:normal">${r.note||'—'}</td>
-  </tr>`).join('');
-}
-
-function renderBrandlibTable(rows) {
-  renderBrandLib(rows);
-  document.getElementById('blBody').innerHTML=(rows||[]).map(r=>`<tr>
-    <td>${r.name||'—'}</td>
-    <td>${brandTag(r.brand)}</td>
-    <td>${r.type||'—'}</td>
-    <td style="font-family:var(--mono);font-size:10px">${r.format||'—'}</td>
-    <td style="font-family:var(--mono);font-size:10px">${r.version||'—'}</td>
-    <td>${r.owner||'—'}</td>
-    <td>${pill(r.status)}</td>
-    <td>${r.updated||'—'}</td>
-    <td style="color:var(--t3);font-size:11px;max-width:160px;white-space:normal">${r.location||'—'}</td>
-    <td style="color:var(--t3);max-width:120px;white-space:normal">${r.note||'—'}</td>
-  </tr>`).join('');
-}
-
-function renderDocs(items) {
-  const statusColors={'已完成':'var(--emerald)','进行中':'var(--blue)','待处理':'var(--amber)'};
-  const grid=document.getElementById('docsGrid');
-  grid.innerHTML=(items||[]).map(doc=>`
-    <div class="card av">
-      <div class="card-hd">${doc.title} <span class="ctag ctag-v">Docs</span></div>
-      <div class="doc-card">
-        <div class="doc-summary">${doc.summary||''}</div>
-        <div class="doc-meta">
-          ${pill(doc.status)}
-          <span>负责人：${doc.owner||'—'}</span>
-          <span>更新：${doc.updated||'—'}</span>
-          <a href="${doc.url}" target="_blank">打开文档 →</a>
+      <div class="card-title">📋 项目资产看板</div>
+      <div class="kanban-list">
+        <div class="kanban-item">
+          <div class="kanban-header">
+            <span class="kanban-name">51吃瓜</span>
+            <span class="kanban-status done">已完成 v2.3</span>
+          </div>
+          <div class="kanban-bars">
+            <div class="kanban-bar">
+              <label>VI覆盖</label>
+              <div class="bar-track"><div class="bar-fill vi" style="width:95%"></div></div>
+            </div>
+            <div class="kanban-bar">
+              <label>品牌一致性</label>
+              <div class="bar-track"><div class="bar-fill consistency" style="width:88%"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="kanban-item">
+          <div class="kanban-header">
+            <span class="kanban-name">节日营销</span>
+            <span class="kanban-status optimizing">优化中 v1.8</span>
+          </div>
+          <div class="kanban-bars">
+            <div class="kanban-bar">
+              <label>VI覆盖</label>
+              <div class="bar-track"><div class="bar-fill vi" style="width:78%"></div></div>
+            </div>
+            <div class="kanban-bar">
+              <label>品牌一致性</label>
+              <div class="bar-track"><div class="bar-fill consistency" style="width:82%"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="kanban-item">
+          <div class="kanban-header">
+            <span class="kanban-name">IP联名</span>
+            <span class="kanban-status">进行中 v3.0</span>
+          </div>
+          <div class="kanban-bars">
+            <div class="kanban-bar">
+              <label>VI覆盖</label>
+              <div class="bar-track"><div class="bar-fill vi" style="width:65%"></div></div>
+            </div>
+            <div class="kanban-bar">
+              <label>品牌一致性</label>
+              <div class="bar-track"><div class="bar-fill consistency" style="width:71%"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="kanban-item">
+          <div class="kanban-header">
+            <span class="kanban-name">品牌升级</span>
+            <span class="kanban-status">规划中 v2.0</span>
+          </div>
+          <div class="kanban-bars">
+            <div class="kanban-bar">
+              <label>VI覆盖</label>
+              <div class="bar-track"><div class="bar-fill vi" style="width:45%"></div></div>
+            </div>
+            <div class="kanban-bar">
+              <label>品牌一致性</label>
+              <div class="bar-track"><div class="bar-fill consistency" style="width:55%"></div></div>
+            </div>
+          </div>
         </div>
       </div>
-    </div>`).join('');
-}
+    </div>
+    <div class="card">
+      <div class="card-title">📈 运营指标</div>
+      <div class="kpi-col">
+        <div class="kpi-card">
+          <div class="kpi-label">技能成功率</div>
+          <div class="kpi-value" style="color:var(--primary)">94.2%</div>
+          <div class="kpi-change up">↑ +2.1%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">API配额</div>
+          <div class="kpi-value" style="color:var(--warning)">23%</div>
+          <div class="kpi-change down">↓ -12%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">连接状态</div>
+          <div class="kpi-status"><span class="status-dot"></span>在线</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">节省时间</div>
+          <div class="kpi-value">128h</div>
+          <div class="kpi-change up">↑ +18%</div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-// ---- 主入口：读取 data.json ----
-async function init() {
-  try {
-    const res = await fetch('data.json');
-    if(!res.ok) throw new Error('无法读取 data.json，状态码：'+res.status);
-    const d = await res.json();
+  <div class="row2">
+    <div class="card">
+      <div class="card-title">🍩 设计需求分布</div>
+      <div class="donut-wrap">
+        <canvas id="donutChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">📈 交付响应时效 (TAT)</div>
+      <div class="line-wrap">
+        <canvas id="lineChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">⚙️ 技术指标</div>
+      <div class="kpi-col">
+        <div class="kpi-card">
+          <div class="kpi-label">流程耗时</div>
+          <div class="kpi-value">2.3s</div>
+          <div class="kpi-change" style="color:#22c55e">↓ -0.5s</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">资产增长</div>
+          <div class="kpi-value" style="color:var(--primary)">+156</div>
+          <div class="kpi-change up">↑ +23%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">技能调用</div>
+          <div class="kpi-value">8,420</div>
+          <div class="kpi-change up">↑ +15%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">系统稳定性</div>
+          <div class="kpi-value" style="color:#22c55e">99.7%</div>
+          <div class="kpi-change up">↑ +0.2%</div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-    // 更新时间标签
-    if(d._meta?.updated) {
-      document.getElementById('updatedTag').textContent = '数据更新：'+d._meta.updated;
-      document.getElementById('footerText').textContent = `品牌运营 BI 看板 v7 · 品宣部 · 数据更新 ${d._meta.updated}`;
-    }
+  <script>
+    // Radar Chart
+    new Chart(document.getElementById('radarChart'), {
+      type: 'radar',
+      data: {
+        labels: ['战略布局', '视觉设计', '品牌形象', '内容热点', '品牌活动'],
+        datasets: [{
+          data: [85, 92, 88, 76, 81],
+          backgroundColor: 'rgba(0,212,255,0.2)',
+          borderColor: '#00d4ff',
+          borderWidth: 2,
+          pointBackgroundColor: '#00d4ff'
+        }]
+      },
+      options: {
+        scales: {
+          r: {
+            beginAtZero: true,
+            max: 100,
+            ticks: { display: false },
+            grid: { color: 'rgba(255,255,255,0.1)' },
+            pointLabels: { color: '#94a3b8', font: { size: 11 } }
+          }
+        },
+        plugins: { legend: { display: false } }
+      }
+    });
 
-    renderDesignTable(d.brandDesign?.rows||[]);
-    renderVideoTable(d.videoEdit?.rows||[]);
-    renderTrademarkTable(d.trademark?.rows||[]);
-    renderBrandlibTable(d.brandLib?.rows||[]);
-    renderDocs(d.designDocs?.items||[]);
-    renderSummary(d);
-    renderIP('ov-design-ip', d.brandDesign?.rows||[], 'name');
-    renderIP('ov-video-ip',  d.videoEdit?.rows||[],  'name');
+    // Donut Chart
+    new Chart(document.getElementById('donutChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['IP设计', 'VI物料', '营销物料', '临时任务'],
+        datasets: [{
+          data: [35, 28, 25, 12],
+          backgroundColor: ['#00d4ff', '#a855f7', '#fbbf24', '#f97316'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        cutout: '65%',
+        plugins: {
+          legend: { position: 'right', labels: { color: '#94a3b8', font: { size: 11 }, padding: 12 } }
+        }
+      }
+    });
 
-  } catch(e) {
-    console.error(e);
-    document.body.innerHTML += `<div style="position:fixed;bottom:20px;right:20px;background:var(--rose-d);border:1px solid var(--rose);color:var(--rose);padding:12px 16px;border-radius:8px;font-family:var(--mono);font-size:11px;z-index:999">
-      ⚠ 读取 data.json 失败<br>请确保 index.html 和 data.json 在同一文件夹<br>并通过本地服务器打开（不能直接双击）
-    </div>`;
-  }
-}
-
-function go(id, el) {
-  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
-  document.getElementById('pane-'+id).classList.add('active');
-  el.classList.add('active');
-}
-
-function tick(){
-  const n=new Date();
-  document.getElementById('clk').textContent=
-    String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+':'+String(n.getSeconds()).padStart(2,'0');
-}
-tick(); setInterval(tick,1000);
-window.addEventListener('load', init);
-</script>
+    // Line Chart
+    new Chart(document.getElementById('lineChart'), {
+      type: 'line',
+      data: {
+        labels: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+        datasets: [{
+          label: '交付',
+          data: [42, 38, 45, 32, 28, 35, 40],
+          borderColor: '#00d4ff',
+          backgroundColor: 'rgba(0,212,255,0.1)',
+          fill: true,
+          tension: 0.4
+        }, {
+          label: '响应',
+          data: [35, 32, 38, 28, 24, 30, 35],
+          borderColor: '#a855f7',
+          backgroundColor: 'rgba(168,85,247,0.1)',
+          fill: true,
+          tension: 0.4
+        }]
+      },
+      options: {
+        scales: {
+          y: {
+            grid: { color: 'rgba(255,255,255,0.05)' },
+            ticks: { color: '#94a3b8' }
+          },
+          x: {
+            grid: { display: false },
+            ticks: { color: '#94a3b8' }
+          }
+        },
+        plugins: {
+          legend: { labels: { color: '#94a3b8' } }
+        }
+      }
+    });
+  </script>
 </body>
 </html>
